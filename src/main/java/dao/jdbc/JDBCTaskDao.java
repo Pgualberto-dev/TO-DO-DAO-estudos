@@ -2,10 +2,12 @@ package dao.jdbc;
 
 import dao.TaskDao;
 import model.Task;
+import model.TaskStatus;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 public class JDBCTaskDao implements TaskDao {
@@ -23,7 +25,7 @@ public class JDBCTaskDao implements TaskDao {
             stmt.setString(1, task.getTitle());
             stmt.setString(2, task.getDescription());
             stmt.setObject(3, task.getDueDate());
-            stmt.setString(4, task.getStatus());
+            stmt.setString(4,  task.getStatus().name());
             int affectedRows = stmt.executeUpdate();
             if (affectedRows != 1) {
                 throw new RuntimeException("Insert failed");
@@ -31,12 +33,12 @@ public class JDBCTaskDao implements TaskDao {
             try (ResultSet rs = stmt.getGeneratedKeys()){
                 if (rs.next()) {
                     int id = rs.getInt(1);
-                    return new Task(id, task.getTitle(), task.getDescription(), task.getDueDate(), task.getStatus());
+                    return new Task(id, task.getTitle(), task.getDescription(), task.getDueDate());
                 }
                 throw new RuntimeException("INSERT FAILED");
             }
         }catch (SQLException e){
-            throw new RuntimeException(e.getMessage());
+            throw new RuntimeException("Insert failed", e);
         }
     }
 
@@ -47,12 +49,12 @@ public class JDBCTaskDao implements TaskDao {
             stmt.setString(1, task.getTitle());
             stmt.setString(2, task.getDescription());
             stmt.setObject(3, task.getDueDate());
-            stmt.setString(4, task.getStatus());
+            stmt.setString(4, task.getStatus().name());
             stmt.setInt(5, task.getId());
             int affectedRows = stmt.executeUpdate();
             return affectedRows == 1;
         }catch (SQLException e){
-            throw new RuntimeException("ERRO UPDATE TASK" +e.getMessage());
+            throw new RuntimeException("Error updating task", e);
         }
     }
 
@@ -64,7 +66,7 @@ public class JDBCTaskDao implements TaskDao {
             int affectedRows = stmt.executeUpdate();
             return affectedRows == 1;
         }catch (SQLException e){
-            throw new RuntimeException("ERRO DELETE TASK" +e.getMessage());
+            throw new RuntimeException("Error deleting task", e);
         }
     }
 
@@ -79,7 +81,7 @@ public class JDBCTaskDao implements TaskDao {
                 }
             }
         }catch (SQLException e){
-            throw new RuntimeException("ERRO FIND TASK ID" + e.getMessage());
+            throw new RuntimeException("Error finding task by ID", e);
         }
         return Optional.empty();
     }
@@ -95,8 +97,8 @@ public class JDBCTaskDao implements TaskDao {
                     tasks.add(mapTask(rs));
                 }
             }
-            }catch (SQLException e) {
-            throw new RuntimeException("ERRO FIND BY TITLE" + e.getMessage());
+        }catch (SQLException e) {
+            throw new RuntimeException("Error finding tasks by title", e);
         }
             return tasks;
     }
@@ -114,7 +116,7 @@ public class JDBCTaskDao implements TaskDao {
             }
             return tasks;
         }catch (SQLException e){
-            throw new RuntimeException("ERRO FIND BY DUE DATE" + e.getMessage());
+            throw new RuntimeException("Error finding tasks by due date", e);
         }
     }
 
@@ -130,7 +132,7 @@ public class JDBCTaskDao implements TaskDao {
             }
             return tasks;
         }catch (SQLException e){
-            throw new RuntimeException("ERRO FIND ALL TASKS" + e.getMessage());
+            throw new RuntimeException("Error finding all tasks", e);
         }
     }
 
@@ -140,7 +142,7 @@ public class JDBCTaskDao implements TaskDao {
                 rs.getString("title"),
                 rs.getString("description"),
                 rs.getObject("due_date", LocalDate.class),
-                rs.getString("status")
+                TaskStatus.valueOf(rs.getString("status").toUpperCase(Locale.ROOT))
         );
     }
 }

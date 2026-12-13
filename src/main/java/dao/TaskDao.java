@@ -2,7 +2,6 @@ package dao;
 
 import model.Task;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;

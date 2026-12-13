@@ -14,7 +14,7 @@ public class DatabaseConnection {
     static {
         try (InputStream input = DatabaseConnection.class.getClassLoader().getResourceAsStream("db.properties")) {
             if (input == null) {
-                throw new RuntimeException("Fille not found");
+                throw new RuntimeException("db.properties was not found on the classpath");
             }
             properties.load(input);
         } catch (IOException e) {
